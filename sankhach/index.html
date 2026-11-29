@@ -159,6 +159,11 @@
       </div>
 
       <div id="headerRightTools" class="hidden flex items-center gap-1 sm:gap-2 shrink-0">
+        <button onclick="focusAdminAiFinder()" id="btnAdminAiFinder" class="hidden px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-500/25 to-blue-600/25 hover:from-cyan-500/40 hover:to-blue-600/40 border border-cyan-400/60 text-xs font-extrabold text-cyan-200 flex items-center gap-1.5 cursor-pointer transition shadow-sm" title="AI Tìm Chính Xác Mã Căn Hộ (Chỉ Admin)">
+          <i class="fa-solid fa-robot text-cyan-300"></i>
+          <span class="hidden md:inline">AI Mã Căn</span>
+        </button>
+
         <button onclick="openRadarDiagModal()" id="btnAdminRadarDiag" class="hidden px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer transition" title="Xem Phễu Quét Radar & Duyệt bài bị lọc (Admin)">
           <i class="fa-solid fa-stethoscope"></i>
           <span class="hidden md:inline">Phễu Radar</span>
@@ -396,6 +401,56 @@
         <span>Báo chốt<span class="hidden sm:inline"> căn (Zalo)</span></span>
       </button>
     </div>
+
+    <!-- KHUNG TRỢ LÝ AI TÌM CHÍNH XÁC MÃ CĂN HỘ (CHỈ HIỂN THỊ CHO TÀI KHOẢN ADMIN) -->
+    <section id="adminAiFinderSection" class="hidden rounded-2xl bg-gradient-to-br from-[#071324] via-[#0c1b33] to-[#0a1324] border border-cyan-400/45 shadow-xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center text-base font-black shadow-md shadow-cyan-500/30 shrink-0">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 class="text-xs sm:text-sm font-black text-white tracking-tight">AI Tìm Chính Xác Mã Căn Hộ</h2>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9.5px] font-black uppercase">👑 Độc Quyền Admin</span>
+            </div>
+            <p class="text-[11px] text-cyan-200/80">Hỏi tự nhiên hoặc dán nguyên bài khách (hiểu 120+ từ viết tắt: khu R, 2n2w, saphi, 3ty1, nb, fnt, đn...) ➔ Ra đúng mã căn gốc!</p>
+          </div>
+        </div>
+        <span id="adminAiInvBadge" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-cyan-500/30 text-[10.5px] font-bold text-cyan-300">Kho 30 ngày • Live</span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-wand-magic-sparkles absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 text-xs"></i>
+          <input
+            type="text"
+            id="adminAiQueryInput"
+            onkeydown="if(event.key==='Enter') runAdminAiUnitSearch();"
+            placeholder="VD: cần thuê 2 ngủ nguyên bản khu R | mua 2n2w saphi đn 3ty1 kbp | hoặc gõ thẳng mã căn S2.021715..."
+            class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-400/50 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-500/40 text-xs sm:text-sm font-semibold text-white placeholder-slate-400 outline-none transition"
+          />
+          <button type="button" onclick="clearAdminAiQuery()" id="btnClearAdminAi" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer">
+            <i class="fa-solid fa-circle-xmark text-sm"></i>
+          </button>
+        </div>
+        <button type="button" onclick="runAdminAiUnitSearch()" id="btnRunAdminAi" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-md shadow-cyan-500/25 transition">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Hỏi AI Tìm Mã Căn</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+        <span class="text-slate-400 font-bold shrink-0">⚡ Hỏi nhanh:</span>
+        <button type="button" onclick="quickAskAdminAi('cần thuê 2 ngủ nguyên bản khu R')" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700 hover:border-cyan-400/50 font-semibold shrink-0 cursor-pointer transition">Thuê 2N nguyên bản khu R</button>
+        <button type="button" onclick="quickAskAdminAi('cần tìm 2n2w khu saphi hướng đn full đồ tầm 3ty1 kbp có sổ')" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700 hover:border-cyan-400/50 font-semibold shrink-0 cursor-pointer transition">Mua 2N2W Saphi ĐN 3ty1</button>
+        <button type="button" onclick="quickAskAdminAi('thuê 1n+1 mas hoặc pavi fnt 7tr5 đến 8tr5')" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700 hover:border-cyan-400/50 font-semibold shrink-0 cursor-pointer transition">Thuê 1N+1 Mas/Pavi 8tr</button>
+        <button type="button" onclick="quickAskAdminAi('mua 2n1w s2 dưới 2ty7 sẵn sổ')" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700 hover:border-cyan-400/50 font-semibold shrink-0 cursor-pointer transition">Mua 2N1W S2 &lt; 2ty7</button>
+      </div>
+
+      <div id="adminAiParsedBar" class="hidden flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]"></div>
+      <div id="adminAiResultsBox" class="hidden space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+    </section>
 
     <!-- THANH BẬT THÔNG BÁO NỔ MÀN HÌNH KHÓA (WEB PUSH Y HỆT MESSENGER) -->
     <div id="webPushBanner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-950/90 via-slate-900 to-slate-900 border border-indigo-500/35 shadow-sm">
@@ -990,8 +1045,13 @@
     function updateUserHeaderStats() {
       if (!currentUser) return;
       const roleTag = currentUser.role === 'admin' ? '👑 ' : '';
+      const isAdm = currentUser.role === 'admin';
       const diagBtn = document.getElementById('btnAdminRadarDiag');
-      if (diagBtn) diagBtn.classList.toggle('hidden', currentUser.role !== 'admin');
+      if (diagBtn) diagBtn.classList.toggle('hidden', !isAdm);
+      const aiBtn = document.getElementById('btnAdminAiFinder');
+      if (aiBtn) aiBtn.classList.toggle('hidden', !isAdm);
+      const aiSec = document.getElementById('adminAiFinderSection');
+      if (aiSec) aiSec.classList.toggle('hidden', !isAdm);
       document.getElementById('userNameBadge').textContent = roleTag + (currentUser.name || currentUser.phone);
       const tStr = formatDurationShort(todayMyStats.online_seconds || 0);
       const cCnt = todayMyStats.comments_count || 0;
@@ -2298,6 +2358,178 @@
         showToast('❌ Lỗi kết nối máy chủ');
         if (btn) { btn.disabled = false; btn.textContent = '✅ Đây là Khách Thật'; }
       }
+    }
+
+    // =========================================================================
+    // TRỢ LÝ AI TÌM CHÍNH XÁC MÃ CĂN HỘ (ĐỘC QUYỀN ADMIN)
+    // =========================================================================
+    let lastAdminAiUnits = [];
+
+    function focusAdminAiFinder() {
+      const sec = document.getElementById('adminAiFinderSection');
+      if (!sec || !currentUser || currentUser.role !== 'admin') return;
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const inp = document.getElementById('adminAiQueryInput');
+      if (inp) setTimeout(() => inp.focus(), 250);
+    }
+
+    function clearAdminAiQuery() {
+      const inp = document.getElementById('adminAiQueryInput');
+      if (inp) inp.value = '';
+      const cBtn = document.getElementById('btnClearAdminAi');
+      if (cBtn) cBtn.classList.add('hidden');
+      const pBar = document.getElementById('adminAiParsedBar');
+      if (pBar) pBar.classList.add('hidden');
+      const rBox = document.getElementById('adminAiResultsBox');
+      if (rBox) rBox.classList.add('hidden');
+    }
+
+    function quickAskAdminAi(qText) {
+      const inp = document.getElementById('adminAiQueryInput');
+      if (inp) inp.value = qText;
+      runAdminAiUnitSearch();
+    }
+
+    async function runAdminAiUnitSearch() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('🔒 Tính năng này chỉ dành cho tài khoản Admin!');
+        return;
+      }
+      const inp = document.getElementById('adminAiQueryInput');
+      const q = (inp ? inp.value : '').trim();
+      if (!q) {
+        showToast('Nhập nhu cầu hoặc mã căn cần tìm trước anh nhé!');
+        return;
+      }
+      const cBtn = document.getElementById('btnClearAdminAi');
+      if (cBtn) cBtn.classList.remove('hidden');
+      const btn = document.getElementById('btnRunAdminAi');
+      const pBar = document.getElementById('adminAiParsedBar');
+      const rBox = document.getElementById('adminAiResultsBox');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>AI đang lọc...</span>';
+      }
+      if (rBox) {
+        rBox.classList.remove('hidden');
+        rBox.innerHTML = '<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-cyan-300 flex items-center gap-2"><i class="fa-solid fa-robot fa-bounce"></i><span>AI đang đối chiếu toàn bộ kho 30 ngày (Cho Thuê & Chuyển Nhượng)...</span></div>';
+      }
+
+      const base = activeApiBase || candidateApiBases[0] || '';
+      try {
+        const headers = {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + (authToken || '')
+        };
+        if (base) headers['ngrok-skip-browser-warning'] = '1';
+        const resp = await fetch(base + '/api/khach/admin/ai_find_units', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ query: q, limit: 12, token: authToken || '' })
+        });
+        const data = await resp.json();
+        if (!data || !data.success) {
+          rBox.innerHTML = `<div class="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200 font-bold">${(data && data.error) || 'Không thể tìm căn lúc này.'}</div>`;
+          return;
+        }
+
+        const p = data.parsed || {};
+        const inv = data.inventory_totals || {};
+        const badgeEl = document.getElementById('adminAiInvBadge');
+        if (badgeEl && (inv.rentals || inv.resales)) {
+          badgeEl.textContent = `Kho Live: ${inv.rentals || 0} Thuê • ${inv.resales || 0} Bán`;
+        }
+
+        const tags = [];
+        tags.push(`<span class="px-2 py-0.5 rounded-md font-extrabold ${p.demand === 'MUA' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/40'}">${p.demand === 'MUA' ? '💎 MUA CHUYỂN NHƯỢNG' : '🔑 CHO THUÊ'}</span>`);
+        if (p.category && p.category !== 'Chưa rõ') tags.push(`<span class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-200 border border-blue-400/40 font-bold">🏠 ${p.category}</span>`);
+        if (p.subdivision) tags.push(`<span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/40 font-bold">📍 ${p.subdivision}</span>`);
+        if (p.budget_raw && p.budget_raw !== 'Thỏa thuận') tags.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold">💰 ${p.budget_raw}</span>`);
+        if (p.direction) tags.push(`<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold">🧭 ${p.direction}</span>`);
+        if (p.furniture && p.furniture !== 'ANY') tags.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-600 font-bold">🛋️ ${p.furniture === 'FULL' ? 'Full đồ' : 'Nguyên bản / Đồ CĐT'}</span>`);
+        if (p.fee_pref) tags.push(`<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200 border border-rose-400/40 font-bold">🧾 ${p.fee_pref}</span>`);
+        if (p.wants_sodo) tags.push(`<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">📕 Sẵn sổ đỏ</span>`);
+
+        const units = data.units || [];
+        lastAdminAiUnits = units;
+        tags.push(`<span class="ml-auto px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 font-black">🎯 Tìm thấy ${units.length} căn</span>`);
+
+        if (pBar) {
+          pBar.innerHTML = '<span class="text-slate-400 font-bold">🧠 AI hiểu:</span>' + tags.join('');
+          pBar.classList.remove('hidden');
+        }
+
+        if (!units.length) {
+          rBox.innerHTML = '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-300">Chưa có căn nào khớp sát 100% trong kho 30 ngày gần nhất. Anh thử nới nhẹ khoảng giá hoặc phân khu nhé!</div>';
+          return;
+        }
+
+        rBox.innerHTML = units.map((u, idx) => {
+          const scoreCls = u.matchScore >= 90 ? 'bg-emerald-500 text-slate-950' : (u.matchScore >= 75 ? 'bg-cyan-400 text-slate-950' : 'bg-amber-400 text-slate-950');
+          const reasonsTxt = (u.matchReasons || []).slice(0, 4).join(' • ');
+          const photoCnt = (u.photos || []).length;
+          const cover = photoCnt > 0 ? `<img src="${u.photos[0]}" alt="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-slate-700 shrink-0" />` : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-slate-400 text-[10px] font-bold shrink-0"><i class="fa-regular fa-building text-base mb-0.5"></i><span>${u.unitCode || ''}</span></div>`;
+          return `
+            <div class="p-3 rounded-xl bg-slate-900/95 hover:bg-slate-900 border border-slate-700/90 hover:border-cyan-400/60 transition flex flex-col sm:flex-row gap-3">
+              <div class="flex gap-2.5 flex-1 min-w-0">
+                ${cover}
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-xs tracking-wide shadow-xs">🔑 ${u.rawUnitCode || u.unitCode}</span>
+                    <span class="px-1.5 py-0.5 rounded-md ${scoreCls} font-black text-[10.5px]">${u.matchScore || 80}% Khớp</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-black text-xs">${u.price || ''}</span>
+                    ${u.priceDetail ? `<span class="text-[10.5px] text-amber-200/90 font-semibold">${u.priceDetail}</span>` : ''}
+                  </div>
+                  <div class="text-[11.5px] text-slate-200 font-semibold flex flex-wrap gap-x-2 gap-y-0.5">
+                    <span>🏠 ${u.category || ''}</span>
+                    <span>• 📍 ${u.subdivision || ''} (${u.unitCode || ''})</span>
+                    ${u.area ? `<span>• 📐 ${u.area}</span>` : ''}
+                    ${u.direction ? `<span>• 🧭 ${u.direction}</span>` : ''}
+                    ${u.furniture ? `<span>• 🛋️ ${u.furniture}</span>` : ''}
+                  </div>
+                  ${reasonsTxt ? `<div class="text-[10.5px] text-cyan-300/95 font-medium">✓ ${reasonsTxt}</div>` : ''}
+                  <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-2">
+                    <span>📅 ${u.date || ''}</span>
+                    <span>📷 ${photoCnt} ảnh</span>
+                    ${u.sourceGroup ? `<span class="truncate max-w-[260px]">💬 ${u.sourceGroup}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex sm:flex-col gap-1.5 shrink-0 justify-end">
+                <button type="button" onclick="copyAdminUnitInternal(${idx})" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition">
+                  <i class="fa-solid fa-key"></i><span>Copy Mã Căn</span>
+                </button>
+                <button type="button" onclick="copyAdminUnitCustomer(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-slate-700 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition">
+                  <i class="fa-regular fa-copy"></i><span>Copy Gửi Khách</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        rBox.innerHTML = '<div class="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200 font-bold">❌ Không kết nối được máy chủ AI. Anh kiểm tra lại server nhé!</div>';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i><span>Hỏi AI Tìm Mã Căn</span>';
+        }
+      }
+    }
+
+    function copyAdminUnitInternal(idx) {
+      const u = lastAdminAiUnits[idx];
+      if (!u) return;
+      const txt = `🔑 MÃ CĂN: ${u.rawUnitCode}\n• ${u.category} - ${u.subdivision} (${u.unitCode})\n• Giá: ${u.price}${u.priceDetail ? ' (' + u.priceDetail + ')' : ''}\n• Diện tích: ${u.area || '-'} | Hướng: ${u.direction || '-'}\n• Nội thất: ${u.furniture || '-'}\n• Nguồn: ${u.sourceGroup || '-'} (${u.date || ''})`;
+      navigator.clipboard.writeText(txt).then(() => showToast(`✅ Đã copy mã căn ${u.rawUnitCode}!`)).catch(() => {});
+    }
+
+    function copyAdminUnitCustomer(idx) {
+      const u = lastAdminAiUnits[idx];
+      if (!u) return;
+      const txt = `Em gửi anh/chị căn ${u.category} tại ${u.unitCode} (${u.subdivision}):\n- Diện tích: ${u.area || 'Chuẩn thiết kế'}\n- Hướng: ${u.direction || 'Thoáng mát'}\n- Nội thất: ${u.furniture || 'Đẹp'}\n- Giá: ${u.price}${u.priceDetail ? ' (' + u.priceDetail + ')' : ''}\nAnh/chị muốn qua xem nhà thực tế cứ nhắn em sắp xếp nhé ạ!`;
+      navigator.clipboard.writeText(txt).then(() => showToast('✅ Đã copy mẫu tư vấn gửi khách (đã ẩn mã căn)!')).catch(() => {});
     }
   </script>
 

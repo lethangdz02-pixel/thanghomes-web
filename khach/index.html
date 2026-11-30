@@ -159,9 +159,9 @@
       </div>
 
       <div id="headerRightTools" class="hidden flex items-center gap-1 sm:gap-2 shrink-0">
-        <button onclick="focusAdminAiFinder()" id="btnAdminAiFinder" class="hidden px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-500/25 to-blue-600/25 hover:from-cyan-500/40 hover:to-blue-600/40 border border-cyan-400/60 text-xs font-extrabold text-cyan-200 flex items-center gap-1.5 cursor-pointer transition shadow-sm" title="AI Tìm Chính Xác Mã Căn Hộ (Chỉ Admin)">
-          <i class="fa-solid fa-robot text-cyan-300"></i>
-          <span class="hidden md:inline">AI Mã Căn</span>
+        <button onclick="focusAdminAiFinder()" id="btnAdminAiFinder" class="hidden px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-500/25 to-blue-600/25 hover:from-cyan-500/40 hover:to-blue-600/40 border border-cyan-400/60 text-xs font-extrabold text-cyan-200 flex items-center gap-1.5 cursor-pointer transition shadow-sm" title="Bảo Thắng Tìm Căn Nhanh (Chỉ Admin)">
+          <i class="fa-solid fa-bolt text-cyan-300"></i>
+          <span class="hidden md:inline">Tìm Căn Nhanh</span>
         </button>
 
         <button onclick="openRadarDiagModal()" id="btnAdminRadarDiag" class="hidden px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer transition" title="Xem Phễu Quét Radar & Duyệt bài bị lọc (Admin)">
@@ -402,19 +402,19 @@
       </button>
     </div>
 
-    <!-- KHUNG TRỢ LÝ AI TÌM CHÍNH XÁC MÃ CĂN HỘ (CHỈ HIỂN THỊ CHO TÀI KHOẢN ADMIN) -->
+    <!-- KHUNG BẢO THẮNG TÌM CĂN NHANH (CHỈ HIỂN THỊ CHO TÀI KHOẢN ADMIN) -->
     <section id="adminAiFinderSection" class="hidden rounded-2xl bg-gradient-to-br from-[#071324] via-[#0c1b33] to-[#0a1324] border border-cyan-400/45 shadow-xl p-3.5 sm:p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center text-base font-black shadow-md shadow-cyan-500/30 shrink-0">
-            <i class="fa-solid fa-robot"></i>
+            <i class="fa-solid fa-bolt"></i>
           </div>
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <h2 class="text-xs sm:text-sm font-black text-white tracking-tight">AI Tìm Chính Xác Mã Căn Hộ</h2>
+              <h2 class="text-xs sm:text-sm font-black text-white tracking-tight">Bảo Thắng Tìm Căn Nhanh</h2>
               <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9.5px] font-black uppercase">👑 Độc Quyền Admin</span>
             </div>
-            <p class="text-[11px] text-cyan-200/80">Hỏi tự nhiên hoặc dán nguyên bài khách (hiểu 120+ từ viết tắt: khu R, 2n2w, saphi, 3ty1, nb, fnt, đn...) ➔ Ra đúng mã căn gốc!</p>
+            <p class="text-[11px] text-cyan-200/80">Gõ nhu cầu tự nhiên hoặc dán nguyên bài khách (gõ tắt thoải mái: khu R, 2n2w, saphi, 3ty1, nb, full...) ➔ Ra đúng mã căn gốc!</p>
           </div>
         </div>
         <span id="adminAiInvBadge" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-cyan-500/30 text-[10.5px] font-bold text-cyan-300">Kho 30 ngày • Live</span>
@@ -422,12 +422,12 @@
 
       <div class="flex flex-col sm:flex-row gap-2">
         <div class="relative flex-1">
-          <i class="fa-solid fa-wand-magic-sparkles absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 text-xs"></i>
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 text-xs"></i>
           <input
             type="text"
             id="adminAiQueryInput"
             onkeydown="if(event.key==='Enter') runAdminAiUnitSearch();"
-            placeholder="VD: cần thuê 2 ngủ nguyên bản khu R | mua 2n2w saphi đn 3ty1 kbp | hoặc gõ thẳng mã căn S2.021715..."
+            placeholder="VD: tìm studio bên london rẻ nhất | thuê 2 ngủ nguyên bản khu R | mua 2n2w saphi 3ty1..."
             class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-400/50 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-500/40 text-xs sm:text-sm font-semibold text-white placeholder-slate-400 outline-none transition"
           />
           <button type="button" onclick="clearAdminAiQuery()" id="btnClearAdminAi" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer">
@@ -436,7 +436,7 @@
         </div>
         <button type="button" onclick="runAdminAiUnitSearch()" id="btnRunAdminAi" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-md shadow-cyan-500/25 transition">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <span>Hỏi AI Tìm Mã Căn</span>
+          <span>Tìm Căn Ngay</span>
         </button>
       </div>
 
@@ -2410,11 +2410,11 @@
 
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>AI đang lọc...</span>';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Đang lọc căn...</span>';
       }
       if (rBox) {
         rBox.classList.remove('hidden');
-        rBox.innerHTML = '<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-cyan-300 flex items-center gap-2"><i class="fa-solid fa-robot fa-bounce"></i><span>AI đang đối chiếu toàn bộ kho 30 ngày (Cho Thuê & Chuyển Nhượng)...</span></div>';
+        rBox.innerHTML = '<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-cyan-300 flex items-center gap-2"><i class="fa-solid fa-bolt fa-beat"></i><span>Thắng đang rà soát toàn bộ kho 30 ngày (Cho Thuê & Chuyển Nhượng)...</span></div>';
       }
 
       const base = activeApiBase || candidateApiBases[0] || '';
@@ -2457,7 +2457,7 @@
         tags.push(`<span class="ml-auto px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 font-black">🎯 Tìm thấy ${units.length} căn</span>`);
 
         if (pBar) {
-          pBar.innerHTML = '<span class="text-slate-400 font-bold">🧠 AI hiểu:</span>' + tags.join('');
+          pBar.innerHTML = '<span class="text-slate-400 font-bold">⚡ Đang lọc theo:</span>' + tags.join('');
           pBar.classList.remove('hidden');
         }
 
@@ -2509,11 +2509,11 @@
           `;
         }).join('');
       } catch (err) {
-        rBox.innerHTML = '<div class="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200 font-bold">❌ Không kết nối được máy chủ AI. Anh kiểm tra lại server nhé!</div>';
+        rBox.innerHTML = '<div class="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200 font-bold">❌ Không kết nối được máy chủ bảng hàng. Anh kiểm tra lại server nhé!</div>';
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i><span>Hỏi AI Tìm Mã Căn</span>';
+          btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i><span>Tìm Căn Ngay</span>';
         }
       }
     }

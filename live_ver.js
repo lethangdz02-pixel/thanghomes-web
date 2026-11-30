@@ -1,1 +1,1 @@
-window.__TH_LIVE_VER = "223350e2351f";
+window.__TH_LIVE_VER = "49b788021a71";

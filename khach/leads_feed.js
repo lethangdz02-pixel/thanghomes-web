@@ -1,2 +1,1 @@
-window.__THANGHOMES_PUBLIC_LEADS__ = { success: false, error: 'Protected' };
-window.__ACTIVE_TUNNEL_URL = 'https://marvel-literacy-systems-devoted.trycloudflare.com';
+window.__TH_LEADS_FEED = []; window.__TH_LEADS_STATS = {};

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thông Báo Bảo Trì Hệ Thống • ThangHomes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #111827 0%, #070b14 70%);
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+  <div class="w-full max-w-md rounded-3xl bg-slate-900/90 border border-amber-400/30 shadow-2xl p-7 text-center space-y-5">
+    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-3xl shadow-lg">
+      🛠️
+    </div>
+
+    <div class="space-y-2">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold tracking-wider uppercase">
+        Thông báo chính thức
+      </div>
+      <h1 class="text-xl font-black text-white">HỆ THỐNG BẢO TRÌ VÔ THỜI HẠN</h1>
+    </div>
+
+    <div class="text-sm text-slate-300 leading-relaxed space-y-2.5 bg-slate-950/60 rounded-2xl p-4 border border-slate-800">
+      <p>Cảm ơn anh/chị em đã tin tưởng và đồng hành cùng hệ thống trong thời gian qua.</p>
+      <p>Hiện tại website đang tạm dừng hoạt động để <strong class="text-amber-300">bảo trì và tái cấu trúc vô thời hạn</strong>. Toàn bộ quyền truy cập và thông báo tự động đã được tạm đóng cho đến khi có thông báo mới.</p>
+      <p class="text-slate-400 text-xs pt-1">Chúc anh/chị em luôn nhiều sức khỏe và chốt thật nhiều giao dịch thành công!</p>
+    </div>
+
+    <div class="text-[11px] text-slate-500 pt-1">
+      — Quản trị viên ThangHomes —
+    </div>
+  </div>
+
+  <script>
+    // Tự động hủy đăng ký Service Worker & Web Push cũ trên máy người dùng khi mở lại link cũ
+    (async () => {
+      try {
+        localStorage.removeItem('th_khach_token');
+        localStorage.removeItem('th_khach_cache_v1');
+        localStorage.setItem('th_push_muted', '1');
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            try {
+              if (reg && reg.pushManager) {
+                const sub = await reg.pushManager.getSubscription();
+                if (sub) await sub.unsubscribe().catch(() => {});
+              }
+              await reg.unregister().catch(() => {});
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

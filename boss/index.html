@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trợ Lý 6 Căn" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Trợ Lý BĐS Solo 24/7 • Mục Tiêu 6 Căn Tết</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body {
+      background: #070b14;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- CỔNG ĐĂNG NHẬP CHỈ ADMIN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-3xl font-black shadow-lg">
+          🏆
+        </div>
+        <h1 class="text-lg font-black text-white">TRỢ LÝ BĐS SOLO 24/7</h1>
+        <p class="text-xs text-amber-300 font-bold">Mục tiêu 6 Căn Chuyển Nhượng Trước Tết</p>
+        <p class="text-[11px] text-slate-400">Chỉ dành riêng cho tài khoản Admin vận hành 1-1</p>
+      </div>
+      <form class="space-y-3" onsubmit="handleLogin(event)">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Số điện thoại Admin</label>
+          <input id="loginPhone" type="tel" value="0889990999" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Mật khẩu</label>
+          <input id="loginPass" type="password" placeholder="Nhập mật khẩu Admin..." required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+        <div id="loginErr" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+        <button id="btnLogin" type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-[0.98] transition">
+          Vào Trung Tâm Solo 24/7
+        </button>
+      </form>
+      <div id="connStatus" class="text-[11px] text-center text-slate-500">Đang kết nối máy chủ...</div>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="appScreen" class="hidden max-w-3xl mx-auto">
+
+    <!-- Header cố định -->
+    <header class="sticky top-0 z-30 glass border-b border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🏆</span>
+          <h1 class="text-sm font-black text-white truncate">TRỢ LÝ SOLO 6 CĂN TẾT</h1>
+        </div>
+        <div id="subHeaderInfo" class="text-[10.5px] text-amber-300 font-semibold">80/20 • 50% Tự động + 50% Chốt thật</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="/solo689/" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+          📡 Radar FB
+        </a>
+        <button onclick="refreshAll()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold active:scale-95">
+          <i id="spinIcon" class="fa-solid fa-rotate"></i>
+        </button>
+        <button onclick="logout()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold active:scale-95">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="p-3 space-y-3.5">
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: HÔM NAY (MỤC TIÊU 6 CĂN + CHECKLIST + VIDEO TIKTOK ADS) -->
+      <!-- =============================================================== -->
+      <section id="paneTODAY" class="space-y-3.5">
+        <!-- Thanh tiến độ 0/6 căn trước Tết -->
+        <div class="glass rounded-3xl p-4 border-amber-400/35 bg-gradient-to-br from-amber-500/10 via-slate-900 to-slate-900 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">Mục tiêu Chuyển Nhượng Tết</div>
+              <div class="text-2xl font-black text-white mt-0.5">
+                <span id="goalClosed">0</span> / <span id="goalTarget">6</span> <span class="text-sm font-bold text-amber-300">căn đã chốt</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="px-3 py-1 rounded-xl bg-slate-950/70 border border-amber-400/30 text-xs font-black text-amber-300">
+                🧧 Còn <span id="daysToTet">--</span> ngày
+              </div>
+              <div class="text-[10.5px] text-emerald-300 font-bold mt-1">🔥 Chuỗi <span id="streakDays">0</span> ngày đều</div>
+            </div>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+            <div id="goalBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center pt-1">
+            <button onclick="switchTab('DEALS')" class="bg-slate-950/60 rounded-xl p-2 border border-slate-800 active:scale-95">
+              <div class="text-[10px] text-slate-400">Giỏ Chuyển Nhượng</div>
+              <div id="kpiResaleTotal" class="text-sm font-black text-sky-300">0 căn</div>
+            </button>
+            <button onclick="switchTab('CRM')" class="bg-slate-950/60 rounded-xl p-2 border border-slate-800 active:scale-95">
+              <div class="text-[10px] text-slate-400">Khách CRM 1-1</div>
+              <div id="kpiCrmTotal" class="text-sm font-black text-emerald-300">0 khách</div>
+            </button>
+            <button onclick="switchTab('CRM')" class="bg-slate-950/60 rounded-xl p-2 border border-rose-500/30 active:scale-95">
+              <div class="text-[10px] text-rose-300">⏰ Đến hạn nhắc</div>
+              <div id="kpiDueRemind" class="text-sm font-black text-rose-400">0 khách</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Checklist Nhiệm Vụ Hàng Ngày (Có nút tích ✅) -->
+        <div class="glass rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-white">✅ Nhiệm Vụ Hôm Nay (<span id="tasksProgress">0/5</span>)</h2>
+            <span class="text-[11px] text-slate-400 font-semibold" id="todayLabel">--</span>
+          </div>
+          <div id="dailyTaskList" class="space-y-2"></div>
+        </div>
+
+        <!-- Theo dõi 1 Video TikTok mỗi ngày & Cờ Chạy Ads -->
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-white">🎬 Nhật Ký Video TikTok (1 Video/Ngày)</h2>
+              <p class="text-[11px] text-slate-400">Video nào có tín hiệu lên xu hướng ➔ tích 🔥 để chạy Ads</p>
+            </div>
+            <button onclick="addQuickTiktokVideo()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shrink-0 active:scale-95">
+              + Ghi video
+            </button>
+          </div>
+          <div id="tiktokVideoList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: MỤC 1 — TOP 3 CĂN GIÁ TỐT REAL-TIME & AI 3 NỀN TẢNG     -->
+      <!-- =============================================================== -->
+      <section id="paneDEALS" class="hidden space-y-3">
+        <div class="glass rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-amber-300">🏆 Top 3 Căn Chuyển Nhượng Giá Tốt Nhất</h2>
+              <div id="invUpdatedText" class="text-[10.5px] text-slate-400">Đang đồng bộ bảng hàng real-time...</div>
+            </div>
+            <button onclick="loadTopDeals()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">
+              <i class="fa-solid fa-arrows-rotate mr-1"></i>Quét mới
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="filterSub" onchange="loadTopDeals()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+              <option value="ALL">Tất cả phân khu</option>
+            </select>
+            <select id="filterCat" onchange="loadTopDeals()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+              <option value="ALL">Tất cả dòng căn</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dealsContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: MỤC 2 — AI PHÂN TÍCH KHÁCH ZALO & THƯ MỤC CRM 1-1        -->
+      <!-- =============================================================== -->
+      <section id="paneCRM" class="hidden space-y-3.5">
+        <!-- Hộp AI Phân Tích Khách Zalo (Dán nhanh + Quét PC) -->
+        <div class="glass rounded-3xl p-4 space-y-3 border-sky-400/35">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-sm font-black text-sky-300">🧠 AI Phân Tích Khách Zalo (Nỗi Đau + Kịch Bản)</h2>
+              <p class="text-[11px] text-slate-400">Phân biệt Khách mới vs Môi giới • Tìm nỗi đau • Ghép 3 căn thật</p>
+            </div>
+            <button onclick="scanPcZalo()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-extrabold active:scale-95">
+              🔄 Quét Zalo/Pancake PC
+            </button>
+          </div>
+
+          <div id="pcScanResult" class="hidden space-y-2"></div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="zaloCustName" type="text" placeholder="Tên khách Zalo (VD: Chị Lan)"
+              class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-semibold" />
+            <input id="zaloCustPhone" type="tel" placeholder="SĐT khách (nếu có)"
+              class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-semibold" />
+          </div>
+          <textarea id="zaloChatInput" rows="3" placeholder="Dán đoạn tin nhắn khách hỏi trên Zalo vào đây để AI phân tích nỗi đau & viết kịch bản chốt..."
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
+
+          <button id="btnAnalyzeZalo" onclick="runZaloAiAnalyze()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 text-xs font-black shadow active:scale-[0.98]">
+            ✨ AI Phân Tích Nhu Cầu & Nỗi Đau Ngay
+          </button>
+
+          <!-- Kết quả AI phân tích -->
+          <div id="aiAnalyzeBox" class="hidden rounded-2xl bg-slate-950/90 border border-sky-400/40 p-3.5 space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- Thư Mục Quản Lý Khách Hàng Riêng (CRM 1-1) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-white">📁 Thư Mục Khách Hàng Riêng (Nhắc Chuông Sát 1-1)</h2>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setCrmFilter('ALL')" id="crmTabALL" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Tất cả</button>
+            <button onclick="setCrmFilter('DUE')" id="crmTabDUE" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">⏰ Đến hạn nhắc</button>
+            <button onclick="setCrmFilter('new')" id="crmTabnew" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Mới</button>
+            <button onclick="setCrmFilter('consulting')" id="crmTabconsulting" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Đang tư vấn</button>
+            <button onclick="setCrmFilter('viewing')" id="crmTabviewing" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Hẹn xem</button>
+            <button onclick="setCrmFilter('negotiating')" id="crmTabnegotiating" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Đàm phán</button>
+            <button onclick="setCrmFilter('closed')" id="crmTabclosed" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">🏆 Đã chốt</button>
+          </div>
+          <div id="crmList" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav cố định cho Điện Thoại -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 glass border-t border-slate-800 px-3 py-2">
+      <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
+        <button id="navTODAY" onclick="switchTab('TODAY')" class="py-2 rounded-2xl text-xs font-black flex flex-col items-center gap-0.5">
+          <i class="fa-solid fa-bullseye text-sm"></i><span>Hôm Nay</span>
+        </button>
+        <button id="navDEALS" onclick="switchTab('DEALS')" class="py-2 rounded-2xl text-xs font-black flex flex-col items-center gap-0.5">
+          <i class="fa-solid fa-crown text-sm"></i><span>Top 3 Giá Tốt</span>
+        </button>
+        <button id="navCRM" onclick="switchTab('CRM')" class="py-2 rounded-2xl text-xs font-black flex flex-col items-center gap-0.5">
+          <i class="fa-solid fa-user-check text-sm"></i><span>Khách Zalo</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL SINH CONTENT 3 NỀN TẢNG (TIKTOK + FB + ZALO) -->
+  <div id="contentModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-2.5">
+    <div class="glass rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border-amber-400/40">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="cmTitle" class="text-sm font-black text-amber-300 truncate">✨ AI Content 3 Nền Tảng</h3>
+          <div id="cmAngle" class="text-[11px] text-slate-400"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="regenerateContent()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-bold">🔄 Đổi góc</button>
+          <button onclick="closeContentModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-pink-300">🎬 1. Kịch Bản Quay Video TikTok (1 Video/Ngày)</span>
+            <button onclick="copyEl('cmTikTok', 'tiktok_video')" class="px-2.5 py-1 rounded-lg bg-pink-500/20 text-pink-300 font-bold">Copy</button>
+          </div>
+          <pre id="cmTikTok" class="whitespace-pre-wrap bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-200 font-sans leading-relaxed"></pre>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sky-300">📘 2. Bài Đăng Facebook</span>
+            <button onclick="copyEl('cmFB', 'fb_post')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">Copy & Tích ✅</button>
+          </div>
+          <pre id="cmFB" class="whitespace-pre-wrap bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-200 font-sans leading-relaxed"></pre>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-emerald-300">💬 3. Bài Đăng Zalo</span>
+            <button onclick="copyEl('cmZalo', 'zalo_post')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Copy & Tích ✅</button>
+          </div>
+          <pre id="cmZalo" class="whitespace-pre-wrap bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-200 font-sans leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-slate-900 border border-amber-400/50 text-white text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const IS_CLOUD = /thanghomes\.vn|github\.io/i.test(window.location.hostname);
+    const FALLBACK_TUNNEL = 'https://controls-intend-protocol-permalink.trycloudflare.com';
+    let apiBase = IS_CLOUD ? (localStorage.getItem('th_active_tunnel') || FALLBACK_TUNNEL) : '';
+    let authToken = localStorage.getItem('th_admin_token') || localStorage.getItem('th_khach_token') || '';
+    let activeTab = 'TODAY';
+    let crmFilter = 'ALL';
+    let dashData = null;
+    let lastAiAnalysis = null;
+    let activeContentUnitId = '';
+
+    const STAGE_LABELS = {
+      new: { txt: 'Mới', cls: 'bg-sky-500/20 text-sky-300 border-sky-400/40' },
+      consulting: { txt: 'Đang tư vấn', cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40' },
+      viewing: { txt: 'Hẹn xem nhà', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },
+      negotiating: { txt: 'Đàm phán', cls: 'bg-orange-500/20 text-orange-300 border-orange-400/40' },
+      closed: { txt: '🏆 ĐÃ CHỐT', cls: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50' },
+      paused: { txt: 'Tạm dừng', cls: 'bg-slate-800 text-slate-400 border-slate-700' },
+    };
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('opacity-0'), 2500);
+    }
+
+    async function discoverTunnel() {
+      if (!IS_CLOUD) {
+        apiBase = '';
+        document.getElementById('connStatus').textContent = '🟢 Kết nối Local trực tiếp';
+        return;
+      }
+      const cands = [];
+      for (const path of ['/boss/tunnel.json', '/solo689/tunnel.json', '/khachocp/tunnel.json']) {
+        try {
+          const r = await fetch(path + '?t=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.tunnel) cands.push(j.tunnel.replace(/\/+$/, ''));
+          }
+        } catch (e) {}
+      }
+      if (localStorage.getItem('th_active_tunnel')) cands.push(localStorage.getItem('th_active_tunnel').replace(/\/+$/, ''));
+      cands.push(FALLBACK_TUNNEL);
+
+      for (const base of Array.from(new Set(cands.filter(Boolean)))) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 5000);
+          const pr = await fetch(base + '/api/ping?t=' + Date.now(), { signal: ctrl.signal });
+          clearTimeout(t);
+          if (pr.ok) {
+            apiBase = base;
+            localStorage.setItem('th_active_tunnel', base);
+            document.getElementById('connStatus').textContent = '🟢 Đã kết nối máy chủ thành công';
+            return;
+          }
+        } catch (e) {}
+      }
+      document.getElementById('connStatus').textContent = '⚠️ Máy chủ đang tạm ngắt — thử lại sau vài giây';
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+      if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+      const res = await fetch(apiBase + path, Object.assign({}, opts, { headers }));
+      const data = await res.json().catch(() => ({}));
+      if ((res.status === 401 || res.status === 403) && path !== '/api/khach/login') {
+        showLogin(data.error || 'Phiên Admin đã hết hạn, vui lòng đăng nhập lại.');
+      }
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function showLogin(err = '') {
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      const box = document.getElementById('loginErr');
+      if (err) { box.textContent = err; box.classList.remove('hidden'); }
+      else box.classList.add('hidden');
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      switchTab('TODAY');
+      refreshAll();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.textContent = 'Đang xác thực...';
+      try {
+        const { ok, data } = await apiFetch('/api/khach/login', {
+          method: 'POST',
+          body: JSON.stringify({ phone, login: phone, password })
+        });
+        if (!ok || !data.success || !data.token || !data.user || data.user.role !== 'admin') {
+          showLogin(data.error || 'Chỉ tài khoản Admin mới có quyền truy cập.');
+          return;
+        }
+        authToken = data.token;
+        localStorage.setItem('th_admin_token', authToken);
+        localStorage.setItem('th_khach_token', authToken);
+        showApp();
+      } catch (err) {
+        showLogin('Không kết nối được máy chủ.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Vào Trung Tâm Solo 24/7';
+      }
+    }
+
+    function logout() {
+      if (!confirm('Đăng xuất khỏi Trợ Lý Solo?')) return;
+      authToken = '';
+      localStorage.removeItem('th_admin_token');
+      showLogin();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['TODAY', 'DEALS', 'CRM'].forEach(t => {
+        document.getElementById('pane' + t).classList.toggle('hidden', t !== tab);
+        const nb = document.getElementById('nav' + t);
+        if (t === tab) {
+          nb.className = 'py-2 rounded-2xl text-xs font-black flex flex-col items-center gap-0.5 bg-amber-400 text-slate-950 shadow';
+        } else {
+          nb.className = 'py-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-0.5 text-slate-400';
+        }
+      });
+      if (tab === 'DEALS') loadTopDeals();
+    }
+
+    async function refreshAll() {
+      const sp = document.getElementById('spinIcon');
+      if (sp) sp.classList.add('fa-spin');
+      await Promise.all([loadDashboard(), loadTopDeals()]);
+      if (sp) setTimeout(() => sp.classList.remove('fa-spin'), 400);
+    }
+
+    async function loadDashboard() {
+      const { ok, data } = await apiFetch('/api/solo/dashboard?t=' + Date.now());
+      if (!ok || !data || !data.success) return;
+      dashData = data;
+      document.getElementById('goalClosed').textContent = data.closed_deals;
+      document.getElementById('goalTarget').textContent = data.target_deals;
+      document.getElementById('daysToTet').textContent = data.days_to_tet;
+      document.getElementById('streakDays').textContent = data.streak_days;
+      document.getElementById('todayLabel').textContent = data.today;
+      const pct = Math.min(100, Math.round((data.closed_deals / Math.max(1, data.target_deals)) * 100));
+      document.getElementById('goalBar').style.width = pct + '%';
+
+      document.getElementById('kpiCrmTotal').textContent = data.customers_count + ' khách';
+      document.getElementById('kpiDueRemind').textContent = data.due_reminders_count + ' khách';
+      document.getElementById('tasksProgress').textContent = `${data.tasks_done}/${data.tasks_total}`;
+
+      // Render Checklist
+      document.getElementById('dailyTaskList').innerHTML = (data.daily_tasks || []).map(t => `
+        <button onclick="toggleTask('${esc(t.id)}', ${!t.done})"
+          class="w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl border text-left transition active:scale-[0.99] ${t.done ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/90 border-slate-800 text-slate-200'}">
+          <span class="text-xs font-bold ${t.done ? 'line-through opacity-80' : ''}">${esc(t.label)}</span>
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 ${t.done ? 'bg-emerald-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-500 border border-slate-700'}">
+            ${t.done ? '✓' : ''}
+          </span>
+        </button>
+      `).join('');
+
+      // Render TikTok videos
+      const vids = data.tiktok_videos || [];
+      document.getElementById('tiktokVideoList').innerHTML = vids.length ? vids.slice(0, 8).map(v => `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${esc(v.title)}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${esc(v.created_at || v.date)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleVideoFlag('${esc(v.id)}', ${!v.trending}, ${!!v.ads_running})"
+              class="px-2 py-1 rounded-lg text-[10px] font-black border ${v.trending ? 'bg-amber-400/20 text-amber-300 border-amber-400/50' : 'bg-slate-900 text-slate-500 border-slate-700'}">
+              🔥 Xu hướng
+            </button>
+            <button onclick="toggleVideoFlag('${esc(v.id)}', ${!!v.trending}, ${!v.ads_running})"
+              class="px-2 py-1 rounded-lg text-[10px] font-black border ${v.ads_running ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-slate-900 text-slate-500 border-slate-700'}">
+              💰 Ads
+            </button>
+          </div>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-500 text-center py-3">Chưa ghi video nào — quay xong 1 video hôm nay bấm "+ Ghi video" nhé!</div>`;
+
+      renderCrmList();
+    }
+
+    async function toggleTask(id, done) {
+      await apiFetch('/api/solo/task_toggle', { method: 'POST', body: JSON.stringify({ task_id: id, done }) });
+      showToast(done ? '✅ Đã hoàn thành nhiệm vụ!' : '↩️ Đã bỏ tích');
+      loadDashboard();
+    }
+
+    async function addQuickTiktokVideo() {
+      const title = prompt('Nhập tiêu đề / mã căn của Video TikTok vừa quay:');
+      if (!title || !title.trim()) return;
+      await apiFetch('/api/solo/tiktok_video', { method: 'POST', body: JSON.stringify({ title: title.trim() }) });
+      showToast('🎬 Đã lưu Video & tích hoàn thành nhiệm vụ TikTok hôm nay!');
+      loadDashboard();
+    }
+
+    async function toggleVideoFlag(id, trending, ads_running) {
+      await apiFetch('/api/solo/tiktok_video', { method: 'POST', body: JSON.stringify({ video_id: id, trending, ads_running }) });
+      loadDashboard();
+    }
+
+    async function loadTopDeals() {
+      const sub = document.getElementById('filterSub').value || 'ALL';
+      const cat = document.getElementById('filterCat').value || 'ALL';
+      const { ok, data } = await apiFetch(`/api/solo/top_deals?subdivision=${encodeURIComponent(sub)}&category=${encodeURIComponent(cat)}&t=${Date.now()}`);
+      if (!ok || !data || !data.success) return;
+
+      document.getElementById('kpiResaleTotal').textContent = data.total_resale + ' căn';
+      document.getElementById('invUpdatedText').textContent = `Tổng ${data.total_resale} căn chuyển nhượng • Cập nhật ${data.inventory_updated_at || 'real-time'}`;
+
+      const fs = document.getElementById('filterSub');
+      if (fs.options.length <= 1 && data.subdivisions) {
+        data.subdivisions.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; fs.appendChild(o); });
+      }
+      const fc = document.getElementById('filterCat');
+      if (fc.options.length <= 1 && data.categories) {
+        data.categories.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; fc.appendChild(o); });
+      }
+
+      const box = document.getElementById('dealsContainer');
+      const groups = data.groups || [];
+      if (!groups.length) {
+        box.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">Không có căn phù hợp bộ lọc này.</div>`;
+        return;
+      }
+
+      box.innerHTML = groups.map(g => `
+        <div class="glass rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div class="text-xs font-black text-amber-300">📍 ${esc(g.subdivision)} • ${esc(g.category)}</div>
+            <div class="text-[10.5px] text-slate-400">Top 3 / ${g.total_in_group} căn • Từ <strong class="text-emerald-300">${esc(g.min_price)}</strong></div>
+          </div>
+          <div class="space-y-2">
+            ${(g.units || []).map((u, idx) => `
+              <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">#${idx+1}</span>
+                      <span class="text-xs font-black text-white">${esc(u.rawUnitCode || u.unitCode)}</span>
+                      <span class="text-xs font-black text-emerald-400">${esc(u.price)}</span>
+                      ${u.price_per_m2 ? `<span class="text-[10px] text-sky-300 font-bold">(~${u.price_per_m2}tr/m²)</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-300 mt-1">${esc(u.area)} • ${esc(u.direction)} • ${esc(u.legal)} • ${esc(u.furniture)}</div>
+                    <div class="flex flex-wrap gap-1 mt-1.5">
+                      ${(u.value_reasons || []).map(r => `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">${esc(r)}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+                <button onclick="openContentModal('${esc(u.id)}')"
+                  class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-400/20 to-orange-500/20 border border-amber-400/40 text-amber-300 text-xs font-black active:scale-[0.98]">
+                  ✨ AI Viết Content 3 Nền Tảng (TikTok + FB + Zalo)
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function openContentModal(unitId, forceAngle = '') {
+      activeContentUnitId = unitId;
+      document.getElementById('contentModal').classList.remove('hidden');
+      document.getElementById('cmTitle').textContent = '⏳ AI đang viết Content không trùng lặp...';
+      const { ok, data } = await apiFetch('/api/solo/generate_content', {
+        method: 'POST',
+        body: JSON.stringify({ unit_id: unitId, force_angle: forceAngle })
+      });
+      if (!ok || !data || !data.success) {
+        showToast('❌ ' + (data.error || 'Lỗi tạo content'));
+        closeContentModal();
+        return;
+      }
+      document.getElementById('cmTitle').textContent = `✨ ${data.unit.rawUnitCode || data.unit.unitCode} • ${data.unit.price}`;
+      document.getElementById('cmAngle').textContent = `Góc triển khai mới: ${data.angle_name}`;
+      document.getElementById('cmTikTok').textContent = data.tiktok_script;
+      document.getElementById('cmFB').textContent = data.fb_post;
+      document.getElementById('cmZalo').textContent = data.zalo_post;
+    }
+    function regenerateContent() {
+      if (activeContentUnitId) openContentModal(activeContentUnitId);
+    }
+    function closeContentModal() { document.getElementById('contentModal').classList.add('hidden'); }
+
+    async function copyEl(elId, autoTaskId = '') {
+      const txt = document.getElementById(elId).textContent || '';
+      try { await navigator.clipboard.writeText(txt); } catch (e) {}
+      showToast('📋 Đã copy nội dung!');
+      if (autoTaskId && autoTaskId !== 'tiktok_video') {
+        await apiFetch('/api/solo/task_toggle', { method: 'POST', body: JSON.stringify({ task_id: autoTaskId, done: true }) });
+        loadDashboard();
+      }
+    }
+
+    async function scanPcZalo() {
+      const box = document.getElementById('pcScanResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-xs text-sky-300">⏳ Đang quét hội thoại mới từ Zalo/Pancake trên PC...</div>`;
+      const { ok, data } = await apiFetch('/api/solo/scan_pc_zalo?t=' + Date.now());
+      if (!ok || !data || !data.success) {
+        box.innerHTML = `<div class="text-xs text-rose-400">Không đọc được dữ liệu Zalo/Pancake trên PC.</div>`;
+        return;
+      }
+      const list = data.new_customers || [];
+      if (!list.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 bg-slate-900 rounded-xl p-2.5">Đã quét ${data.scanned_candidates} hội thoại — chưa thấy khách mua mới chưa lưu. Anh có thể dán trực tiếp chat Zalo vào ô bên dưới!</div>`;
+        return;
+      }
+      box.innerHTML = list.map((it, idx) => `
+        <div class="bg-slate-900 border border-sky-500/30 rounded-xl p-2.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-white">${esc(it.name)}</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">🔥 ${it.analysis.hot_score}/10</span>
+          </div>
+          <div class="text-[11px] text-slate-300">${esc(it.snippet)}</div>
+          <button onclick="fillFromPcScan(${idx})" class="px-3 py-1 rounded-lg bg-sky-400 text-slate-950 text-[11px] font-black">Phân tích & Lưu khách này</button>
+        </div>
+      `).join('');
+      window.__pcScanItems = list;
+    }
+
+    function fillFromPcScan(idx) {
+      const it = (window.__pcScanItems || [])[idx];
+      if (!it) return;
+      document.getElementById('zaloCustName').value = it.name || '';
+      document.getElementById('zaloChatInput').value = it.snippet || '';
+      window.__pendingSourceId = it.source_id || '';
+      runZaloAiAnalyze();
+    }
+
+    async function runZaloAiAnalyze() {
+      const name = document.getElementById('zaloCustName').value.trim();
+      const phone = document.getElementById('zaloCustPhone').value.trim();
+      const chat_text = document.getElementById('zaloChatInput').value.trim();
+      if (!chat_text) { showToast('Hãy dán đoạn chat Zalo của khách trước nhé!'); return; }
+      const btn = document.getElementById('btnAnalyzeZalo');
+      btn.disabled = true; btn.textContent = '⏳ AI đang bóc nhu cầu & nỗi đau...';
+      try {
+        const { ok, data } = await apiFetch('/api/solo/analyze_zalo', {
+          method: 'POST',
+          body: JSON.stringify({ name, phone, chat_text })
+        });
+        if (!ok || !data || !data.success) {
+          showToast('❌ ' + (data.error || 'Lỗi phân tích'));
+          return;
+        }
+        lastAiAnalysis = { name: name || 'Khách Zalo mới', phone: phone || data.detected_phone || '', chat_text, analysis: data };
+        const box = document.getElementById('aiAnalyzeBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-lg font-black ${data.is_broker ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${esc(data.classification)}</span>
+            <span class="font-black text-amber-300">Độ nét: ${data.hot_score}/10</span>
+          </div>
+          <div><span class="text-slate-400">Nhu cầu:</span> <strong class="text-white">${esc(data.need_summary)}</strong></div>
+          <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-2.5">
+            <div class="font-black text-rose-300 mb-1">🎯 Nỗi đau cốt lõi AI phát hiện:</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-200">
+              ${(data.pain_points || []).map(p => `<li>${esc(p)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-emerald-300">💬 Kịch bản tư vấn chốt (gồm 3 căn thật):</span>
+              <button onclick="navigator.clipboard.writeText(lastAiAnalysis.analysis.consult_script);showToast('📋 Đã copy kịch bản!')" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">Copy</button>
+            </div>
+            <pre class="whitespace-pre-wrap bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-slate-200 font-sans leading-relaxed">${esc(data.consult_script)}</pre>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button onclick="saveAnalyzedCustomer(2)" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-black">💾 Lưu + Nhắc 2h</button>
+            <button onclick="saveAnalyzedCustomer(6)" class="py-2 rounded-xl bg-sky-400 text-slate-950 font-black">💾 Lưu + Nhắc 6h</button>
+            <button onclick="saveAnalyzedCustomer(24)" class="py-2 rounded-xl bg-emerald-400 text-slate-950 font-black">💾 Lưu + Mai</button>
+          </div>
+        `;
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ AI Phân Tích Nhu Cầu & Nỗi Đau Ngay';
+      }
+    }
+
+    async function saveAnalyzedCustomer(remindHours) {
+      if (!lastAiAnalysis) return;
+      const { ok, data } = await apiFetch('/api/solo/crm_save', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: lastAiAnalysis.name,
+          phone: lastAiAnalysis.phone,
+          chat_text: lastAiAnalysis.chat_text,
+          analysis: lastAiAnalysis.analysis,
+          remind_hours: remindHours,
+          source_id: window.__pendingSourceId || ''
+        })
+      });
+      if (ok && data && data.success) {
+        showToast(`✅ Đã lưu vào Thư Mục Khách & hẹn chuông nhắc sau ${remindHours}h!`);
+        document.getElementById('zaloCustName').value = '';
+        document.getElementById('zaloCustPhone').value = '';
+        document.getElementById('zaloChatInput').value = '';
+        document.getElementById('aiAnalyzeBox').classList.add('hidden');
+        window.__pendingSourceId = '';
+        loadDashboard();
+      }
+    }
+
+    function setCrmFilter(f) {
+      crmFilter = f;
+      renderCrmList();
+    }
+
+    function renderCrmList() {
+      ['ALL', 'DUE', 'new', 'consulting', 'viewing', 'negotiating', 'closed'].forEach(t => {
+        const el = document.getElementById('crmTab' + t);
+        if (!el) return;
+        el.className = (t === crmFilter)
+          ? 'px-3 py-1.5 rounded-xl text-xs font-black shrink-0 bg-amber-400 text-slate-950'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 bg-slate-900 text-slate-400 border border-slate-800';
+      });
+      const list = ((dashData && dashData.customers) || []).slice();
+      const nowTs = Math.floor(Date.now() / 1000);
+      const filtered = list.filter(c => {
+        if (crmFilter === 'ALL') return true;
+        if (crmFilter === 'DUE') return c.stage !== 'closed' && c.stage !== 'paused' && (c.next_remind_ts || 0) > 0 && c.next_remind_ts <= nowTs;
+        return c.stage === crmFilter;
+      });
+
+      const box = document.getElementById('crmList');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">Chưa có khách nào trong mục này. Dán chat Zalo phía trên để AI phân tích & lưu nhé!</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(c => {
+        const st = STAGE_LABELS[c.stage] || STAGE_LABELS.new;
+        const isDue = c.stage !== 'closed' && c.stage !== 'paused' && (c.next_remind_ts || 0) > 0 && c.next_remind_ts <= nowTs;
+        return `
+          <div class="glass rounded-2xl p-3.5 space-y-2.5 ${isDue ? 'border-rose-500/60 bg-rose-500/5' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-black text-white">${esc(c.name)}</span>
+                  <span class="px-2 py-0.5 rounded-lg border text-[10px] font-black ${st.cls}">${st.txt}</span>
+                  ${isDue ? '<span class="px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[10px] font-black">⏰ ĐẾN HẠN</span>' : ''}
+                </div>
+                <div class="text-[11px] text-sky-300 font-bold mt-0.5">${esc(c.need_summary)}</div>
+                ${c.phone ? `<a href="https://zalo.me/${encodeURIComponent(c.phone)}" target="_blank" class="text-[11px] text-emerald-300 font-bold hover:underline">📞 ${esc(c.phone)} (Mở Zalo ↗)</a>` : ''}
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] text-amber-300 font-black">🔥 ${c.hot_score}/10</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">⏰ ${esc(c.next_remind_str || '-')}</div>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+              <div><strong class="text-rose-300">Nỗi đau:</strong> ${esc((c.pain_points || []).join(' • '))}</div>
+              ${c.notes ? `<div><strong class="text-amber-300">Ghi chú:</strong> ${esc(c.notes)}</div>` : ''}
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="copyCrmScript('${esc(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">📋 Copy kịch bản</button>
+              <button onclick="crmAction('${esc(c.id)}','snooze',{hours:2})" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-sky-300 text-[11px] font-bold">⏰ +2h</button>
+              <button onclick="crmAction('${esc(c.id)}','snooze',{hours:24})" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-sky-300 text-[11px] font-bold">⏰ Mai</button>
+              <button onclick="editCrmNote('${esc(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-[11px] font-bold">📝 Ghi chú</button>
+              <select onchange="if(this.value) crmAction('${esc(c.id)}','set_stage',{stage:this.value})" class="px-2 py-1.5 rounded-xl bg-slate-800 text-amber-300 text-[11px] font-bold">
+                <option value="">Đổi bước...</option>
+                <option value="consulting">Đang tư vấn</option>
+                <option value="viewing">Hẹn xem nhà</option>
+                <option value="negotiating">Đàm phán</option>
+                <option value="closed">🏆 ĐÃ CHỐT (+1/6)</option>
+                <option value="paused">Tạm dừng</option>
+              </select>
+              <button onclick="if(confirm('Xóa khách này?')) crmAction('${esc(c.id)}','delete',{})" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function copyCrmScript(cid) {
+      const c = ((dashData && dashData.customers) || []).find(x => x.id === cid);
+      if (!c) return;
+      navigator.clipboard.writeText(c.consult_script || '').catch(() => {});
+      showToast('📋 Đã copy kịch bản tư vấn cho ' + c.name);
+    }
+
+    function editCrmNote(cid) {
+      const c = ((dashData && dashData.customers) || []).find(x => x.id === cid);
+      const n = prompt('Cập nhật ghi chú chăm khách:', (c && c.notes) || '');
+      if (n === null) return;
+      crmAction(cid, 'update_note', { notes: n });
+    }
+
+    async function crmAction(id, action, extra) {
+      const { ok, data } = await apiFetch('/api/solo/crm_update', {
+        method: 'POST',
+        body: JSON.stringify(Object.assign({ id, action }, extra || {}))
+      });
+      if (ok && data && data.success) {
+        showToast(extra && extra.stage === 'closed' ? '🎉 CHÚC MỪNG ANH CHỐT THÊM 1 CĂN!' : '✅ Đã cập nhật khách hàng!');
+        loadDashboard();
+      }
+    }
+
+    (async () => {
+      await discoverTunnel();
+      if (!authToken) { showLogin(); return; }
+      try {
+        const { ok, data } = await apiFetch('/api/khach/session?count_visit=0');
+        if (ok && data && data.authenticated && data.user && data.user.role === 'admin') {
+          showApp();
+          return;
+        }
+      } catch (e) {}
+      showLogin();
+    })();
+  </script>
+</body>
+</html>
